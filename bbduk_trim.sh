@@ -28,5 +28,10 @@ in2=${in}/${base}_R2.fastq.gz \
 out1=${out}/${base}_R1_trimmed.fastq.gz \
 out2=${out}/${base}_R2_trimmed.fastq.gz \
 ref=${adaptors} \
-threads=32 ktrim=r k=31 mink=8 hdist=1 tpe tbo \
-qtrim=rl trimq=20 minlength=36 maq=20 minlen=36
+threads=32 \
+ktrim=r k=27 mink=9 hdist=1 tpe tbo \
+qtrim=rl trimq=30 minlength=36 maq=25
+
+#k31
+#k20
+#k27
