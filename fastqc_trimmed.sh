@@ -10,6 +10,6 @@
 
 module load fastqc/0.12.1
 parallel --will-cite --jobs $SLURM_CPUS_PER_TASK fastqc -t 1  \
--o /home/ighalok/scratch/alandna/trimmedfastqc/ \
+-o /home/ighalok/scratch/alan/trimmed_newparamsfastqc/ \
 {} \
-::: /home/ighalok/scratch/alandna/trimmed/NS*fastq.gz
+::: /home/ighalok/scratch/alan/newparams/NS*fastq.gz
