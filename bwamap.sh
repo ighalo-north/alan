@@ -8,12 +8,11 @@
 #SBATCH --mail-type=BEGIN
 #SBATCH --mail-type=END
 #SBATCH --mail-type=FAIL
-#SBATCH --out=bwamap.out
 
 module load bwa/0.7.18
 module load samtools/1.22.1
 
-dir=/home/ighalok/scratch/alan/trimmed_modulo
+dir=/home/ighalok/scratch/alan/modulo
 out=/home/ighalok/scratch/alan/mapped
 
 declare -a forward=(${dir}/*_R1_trimmed.fastq.gz)
@@ -23,7 +22,9 @@ R1=${forward[${SLURM_ARRAY_TASK_ID}]}
 name=${R1}
 base=`basename ${name} _R1_trimmed.fastq.gz`
 bwa mem -t ${SLURM_CPUS_PER_TASK} \
--M /home/ighalok/scratch/alan/ref/dmel-all-chromosome-r6.67.fasta \
+-M \
+/home/ighalok/scratch/alan/ref/dmel-all-chromosome-r6.67.fasta \
 ${dir}/${base}_R1_trimmed.fastq.gz \
 ${dir}/${base}_R2_trimmed.fastq.gz \
+| awk '$1 ~ /^@/ || $3 ~ /^(2L|2R|3L|3R|4|X)$/' \
 | samtools view -h -b -@ 32 -o ${out}/${base}.bam -
