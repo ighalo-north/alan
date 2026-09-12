@@ -12,8 +12,9 @@
 module load bwa/0.7.18
 module load samtools/1.22.1
 
-dir=/home/ighalok/scratch/alan/modulo
 out=/home/ighalok/scratch/alan/mapped
+
+declare -a forward=(${dir}/*_R1_trimmed.fastq.gz)
 
 declare -a forward=(${dir}/*_R1_trimmed.fastq.gz)
 

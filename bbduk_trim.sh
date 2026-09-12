@@ -38,6 +38,7 @@ forcetrimmod=5
 #k27 aug 13
 
 #aug 17 check b and a of kmer 20 trimming - adaptor contamination still present after 27
-#aug 30: and present after 31
+
 
 #aug 31: ftr 149, mink from 9 to 7
+#aug 31: forcetrimmod=5 (to trim to 150); worked!
