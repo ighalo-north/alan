@@ -11,8 +11,8 @@
 
 module load samtools/1.22.1
 
-dir=/home/ighalok/scratch/alan/mapped
-out=/home/ighalok/scratch/alan/mappingstats
+dir=/home/ighalok/scratch/alan/mapped2
+out=/home/ighalok/scratch/alan/mappingstats2
 
 declare -a bamfiles=(${dir}/NS*.bam)
 
