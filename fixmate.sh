@@ -11,7 +11,7 @@
 
 module load samtools/1.22.1
 
-in=/home/ighalok/scratch/alan/mapped
+in=/home/ighalok/scratch/alan/mapped3
 out=/home/ighalok/scratch/alan/samfixmated
 
 declare -a forward=( ${in}/*.bam )
