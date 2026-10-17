@@ -13,4 +13,4 @@ module load samtools/1.22.1
 samtools mpileup -q 30 \
 -f /home/ighalok/scratch/alan/ref/dmel-all-chromosome-r6.67.fasta \
 /home/ighalok/scratch/alan/sammarkduped/*bam \
--o /home/ighalok/scratch/alan/oct10_raw_samples.mpileup
+-o /home/ighalok/scratch/alan/oct12_raw_samples.mpileup
