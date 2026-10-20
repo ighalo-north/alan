@@ -37,3 +37,11 @@ ${in}/${filename} \
 awk '{if ($1 == "X") {print $0}}' \
 ${in}/${filename} \
 > ${out}/X.mpileup
+
+awk '{if ($1 == "Y") {print $0}}' \
+${in}/${filename} \
+> ${out}/Y.mpileup
+
+awk '{if ($1 == "mitochondrion_genome") {print $0}}' \
+${in}/${filename} \
+> ${out}/mitochondrion.mpileup
