@@ -21,7 +21,7 @@ Runtime: ~108 hours (36 without the mpileup)
 9. awk core (extract 2L, 2R, 3L, 3R, Y, and mitochondrial DNA) 8hrs
 10. pool SNP (Heuristic SNP caller for pooled sequencing data by Martin Kapun) 5hrs
 11. ID indels 3hrs
-12. create custom blacklist (with awk)
+12. create custom blacklist (after_id_indels.txt)
 13. repeatmasker 3hrs
 14. betools merge 30mins
 15. bedtools blacklist 1hr
