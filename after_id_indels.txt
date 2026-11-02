@@ -1,0 +1,9 @@
+awk '{print $1,$2,$2,"indel"}' indel_positions_all_samples.txt > indels.bed
+
+cat ref/dm6-blacklist.v2.bed indels.bed | sed 's/chr//g' | sed 's/.:://g' | sed 's/:.\ / /g' | sort | awk '{print $1, $2-10,$3+10}' | sed 's/\ /\t/g' > trouble_regions.bed
+
+sed '1,3d' ref/dmel-all-r6.67.gff | awk '{print $1,$4,$5}' | grep -e "2L " -e "2R " -e "3L " -e "3R " -e "X " -e "Y " -e "mitochondrion_genome "| sed 's/\ /\t/g' > trouble_regions2.bed
+
+cat trouble_regions.bed trouble_regions2.bed > trouble_regions3.bed
+
+sort -k1,1 -k2n,2 trouble_regions3.bed | grep -v '-' > trouble_regions_sorted.bed
