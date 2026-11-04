@@ -1,6 +1,6 @@
 #!/bin/bash
 #SBATCH --account=def-idworkin
-#SBATCH -t 05:00:00
+#SBATCH -t 24:00:00
 #SBATCH --array=0-8
 #SBATCH --cpus-per-task=32
 #SBATCH --mem=400G
