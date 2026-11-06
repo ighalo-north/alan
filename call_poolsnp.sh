@@ -1,7 +1,7 @@
 #!/bin/bash
 #SBATCH --account=def-idworkin
 #SBATCH -t 24:00:00
-#SBATCH --array=0-8
+#SBATCH --array=0-6
 #SBATCH --cpus-per-task=32
 #SBATCH --mem=400G
 #SBATCH --mail-user=ighalok@mcmaster.ca
