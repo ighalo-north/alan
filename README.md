@@ -25,12 +25,19 @@ Runtime: ~132 hours (60 without the mpileup)
 13. repeatmasker 3hrs
 14. betools merge 30mins
 15. combine vcf (with sed and cat)
-16. bedtools blacklist 1hr
-17. vcf to sync (then download sync to local machine) 30mins
-18. grenedalf stuff (before
+    sed -i.bak '1,18d' 2R.vcf
+    sed -i.bak '1,18d' 3L.vcf
+    sed -i.bak '1,18d' 3R.vcf
+    sed -i.bak '1,18d' X.vcf
+    sed -i.bak '1,18d' Y.vcf
+    sed -i.bak '1,18d' mitochondrion.vcf
+    cat 2L.vcf 2R.vcf 3L.vcf 3R.vcf X.vcf Y.vcf mitochondrion.vcf > nov7_all_samples.vcf
+17. bedtools blacklist 1hr
+18. vcf to sync (then download sync to local machine) 30mins
+19. grenedalf stuff (before
       diversity 30 mins
       fst 30 mins
-19. R scripts:
+20. R scripts:
       cmh test (local)      
       snp hunt (local)
       snp eff (on cluster) 10mins
