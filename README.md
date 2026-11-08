@@ -9,7 +9,7 @@ Illumina NovaSeq PE150 1500M reads
 
 
 Bioinformatic Pipeline for DNA Sequencing
-Runtime: ~108 hours (36 without the mpileup)
+Runtime: ~132 hours (60 without the mpileup)
 1. fast qc 3hrs
 2. trim using bbduk 1hr
 3. fast qc 3hrs
@@ -19,7 +19,7 @@ Runtime: ~108 hours (36 without the mpileup)
 7. samtools markdup 30mins
 8. samtools mpileup 72hrs
 9. awk core (extract 2L, 2R, 3L, 3R, Y, and mitochondrial DNA) 8hrs
-10. pool SNP (Heuristic SNP caller for pooled sequencing data by Martin Kapun) 5hrs
+10. pool SNP (Heuristic SNP caller for pooled sequencing data by Martin Kapun) 24hrs
 11. ID indels 3hrs
 12. create custom blacklist (after_id_indels.txt)
 13. repeatmasker 3hrs
