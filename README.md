@@ -24,8 +24,8 @@ Runtime: ~132 hours (60 without the mpileup)
 12. create custom blacklist (after_id_indels.txt)
 13. repeatmasker 3hrs
 14. betools merge 30mins
-15. bedtools blacklist 1hr
-16. combine vcf (with sed and cat)
+15. combine vcf (with sed and cat)
+16. bedtools blacklist 1hr
 17. vcf to sync (then download sync to local machine) 30mins
 18. grenedalf stuff (before
       diversity 30 mins
@@ -38,5 +38,5 @@ Runtime: ~132 hours (60 without the mpileup)
 CHM is first because it is the input for the SNP hunting script The SNP hunting output is put back onto the remote computer for snpEff awk out the snpeff output to just be chromosome, position, type of SNP, severity, and gene name vcf to sync sync to frequency then candidate analysis (plots frequency).
 note - dmel.etc.core.fasta: the same dmel.etc.fasta file without the core bit in the name. It’s just the reference genome renamed
 
-20. grenedalf frequency sync 30mins
-21. filtersigfstbedtovcf 2hrs
+21. grenedalf frequency sync 30mins
+22. filtersigfstbedtovcf 2hrs
