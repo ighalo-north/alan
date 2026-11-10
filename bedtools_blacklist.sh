@@ -11,6 +11,6 @@
 module load StdEnv/2020
 module load bedtools/2.30.0
 
-bedtools intersect -header -v -a /home/ighalok/scratch/alan/nov7_all_samples.vcf \
+bedtools intersect -header -v -a /home/ighalok/scratch/alan/nov9_all_samples.withheader.vcf \
 -b /home/ighalok/scratch/alan/merged_trouble_regions_sorted.bed \
-> /home/ighalok/scratch/alan/blacklisted_samples.vcf
+> /home/ighalok/scratch/alan/nov9blacklisted_samples.vcf

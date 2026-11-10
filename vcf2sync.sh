@@ -1,5 +1,5 @@
 #!/bin/bash
-#SBATCH -t 00:30:00
+#SBATCH -t 01:30:00
 #SBATCH -A def-idworkin
 #SBATCH --cpus-per-task=1
 #SBATCH --mem=30G
@@ -13,6 +13,6 @@ module load StdEnv/2020
 module load python/2.7.18
 module load python/3
 
-python3 /home/ighalok/scratch/VCF2sync.py \
---vcf /home/ighalok/scratch/alan/blacklisted_samples.vcf \
-> /home/ighalok/scratch/alan/blacklisted_samples.sync
+python /home/ighalok/scratch/VCF2sync.py \
+--vcf /home/ighalok/scratch/alan/nov9blacklisted_samples.vcf \
+> /home/ighalok/scratch/alan/nov9blacklisted_samples.sync
