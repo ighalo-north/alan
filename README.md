@@ -2,13 +2,10 @@
 title: "ALAN: Artificial Selection for Light-Avoidance in *Drosophila*"
 ---
 
-```{r setup, include=FALSE}
-knitr::opts_chunk$set(eval = FALSE)
-```
 
 # ALAN (Artificial Light At Night)
 
-Artificial selection for ALAN-avoidance (light-avoidance) in *Drosophila melanogaster*, and the bioinformatic pipeline used to analyse the resulting pooled sequencing data.
+Artificial selection for ALAN-avoidance (light-avoidance) in *Drosophila melanogaster*, and the bioinformatic pipeline used to analyze the resulting pooled sequencing data.
 
 ## Sequencing information
 
@@ -70,9 +67,9 @@ sed -i.bak '1,18d' mitochondrion.vcf
 cat 2L.vcf 2R.vcf 3L.vcf 3R.vcf X.vcf Y.vcf mitochondrion.vcf > nov7_all_samples.vcf
 ```
 
-> **Don't forget to put a header on the VCF** (step 16).
+> **Don't forget to put a header on the VCF** (error solution below)
 
-### Steps 17-18: filtering a PoolSNP VCF against a "trouble regions" BED
+### Improvised Steps 17-18: filtering a PoolSNP VCF against a "trouble regions" BED
 
 How `nov9_filtered.vcf` was produced from `nov9_all_samples.vcf`: removing variants that fall inside problem regions, after debugging an empty (header-only) output.
 
@@ -83,41 +80,7 @@ How `nov9_filtered.vcf` was produced from `nov9_all_samples.vcf`: removing varia
 | 3 | `nov9_all_samples.vcf` had no header, so bedtools could not read it | Rebuilt a PoolSNP-style header |
 | 4 | Filter run | Removed variants in small trouble regions |
 
-#### 1. The original problem
-
-The original job ran:
-
-```{bash}
-bedtools intersect -header -v -a all_samples.vcf -b merged_trouble_regions_sorted.bed > blacklisted_samples.vcf
-```
-
-`-v` keeps only variants that do **not** overlap the BED. The output contained only the header, so every variant had been removed.
-
-#### 2. Cause: whole-chromosome intervals in the BED
-
-Checking interval widths showed six rows that each spanned an entire chromosome arm (2L, 2R, 3L, 3R, X, Y):
-
-```{bash}
-awk '{print $3-$2, $0}' merged_trouble_regions_sorted.bed | sort -nr | head
-awk '{s+=$3-$2} END {print s}' merged_trouble_regions_sorted.bed
-wc -l merged_trouble_regions_sorted.bed
-```
-
-- Total BED coverage: 201,515,243 bp across 1,093 rows
-- The six whole-arm rows accounted for about 201.4 Mb of that
-- The other 1,087 rows totalled only about 127 kb and looked like real, small trouble regions (mostly \~30 bp windows)
-
-Every variant fell inside a whole-arm row, so `-v` removed all of them.
-
-#### 3. Fix: drop intervals longer than 1 Mb
-
-```{bash}
-awk '($3-$2) < 1000000' merged_trouble_regions_sorted.bed > trouble_regions_small.bed
-```
-
-The 1 Mb cutoff is a practical threshold, not a biological one.
-
-#### 4. Second problem: the new VCF had no header
+#### 1. Problem: the new VCF had no header
 
 `nov9_all_samples.vcf` contained data lines but no `##` or `#CHROM` lines. Without a `##fileformat=VCF` header, bedtools tried to read it as a BED file and failed:
 
@@ -125,7 +88,7 @@ The 1 Mb cutoff is a practical threshold, not a biological one.
 Error: unable to open file or unable to determine types for file nov9_all_samples.vcf
 ```
 
-The original header was not recoverable, so a new one was built using a working PoolSNP-1.05 VCF as the template. The data lines use the same layout (`GT:RD:AD:DP:FREQ`, `ADP=...;NC=...`), so only the header needed to be rebuilt.
+The original header was not recoverable, so a new one was built using a working PoolSNP-1.05 VCF as the template. 
 
 #### 5. Rebuild the header and run the filter
 
