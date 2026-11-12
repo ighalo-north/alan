@@ -1,6 +1,5 @@
 ---
 title: "ALAN: Artificial Selection for Light-Avoidance in *Drosophila*"
-output: github_document
 ---
 
 ```{r setup, include=FALSE}
