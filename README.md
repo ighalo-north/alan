@@ -11,7 +11,7 @@ Artificial selection for ALAN-avoidance (light-avoidance) in *Drosophila melanog
 
 |               |                                                           |
 |------------------------------------|------------------------------------|
-| **Samples**   | 12 pooled samples of *D. melanogaster* (A1-4, S1-4, C1-4) |
+| **Samples**   | 12 pooled samples of *D. melanogaster* (A1-4 pool size 750, S1-4 pool size 150, C1-4 pool size 150) |
 | **Library**   | Shotgun sequencing with PCR                               |
 | **Platform**  | Illumina NovaSeq PE150                                    |
 | **Read type** | Paired-end                                                |
