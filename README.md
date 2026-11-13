@@ -36,25 +36,6 @@ Artificial selection for ALAN-avoidance (light-avoidance) in *Drosophila melanog
 13. Mask repeats with RepeatMasker (3 hrs)
 14. `bedtools merge` (30 min)
 15. Combine per-chromosome VCFs with `sed` and `cat`
-16. Add a header to the VCF
-17. Blacklist regions with `bedtools` (1 hr)
-18. Filter the VCF against trouble regions with `bedtools intersect -v`
-19. VCF to sync, then download the sync file to your local machine (30 min)
-20. grenedalf:
-    - 20a. Diversity (30 min)
-    - 20b. F~ST~ (30 min)
-21. R scripts:
-    - 21a. CMH test (local)
-    - 21b. SNP hunt (local)
-    - 21c. snpEff (on cluster, 10 min)
-    - 21d. Candidate analysis (local)
-22. grenedalf frequency sync (30 min)
-23. Filter significant F~ST~ BED to VCF (2 hrs)
-
-### Step 15: combine VCFs
-
-Strip the first 18 header lines from each per-chromosome VCF, then concatenate:
-
 ```{bash}
 sed -i.bak '1,18d' 2L.vcf
 sed -i.bak '1,18d' 2R.vcf
@@ -66,10 +47,27 @@ sed -i.bak '1,18d' mitochondrion.vcf
 
 cat 2L.vcf 2R.vcf 3L.vcf 3R.vcf X.vcf Y.vcf mitochondrion.vcf > nov7_all_samples.vcf
 ```
+16. Add a header to the VCF
+17. Blacklist regions with `bedtools` (1 hr)
+18. Filter the VCF against trouble regions with `bedtools intersect -v`
+19. VCF to sync, then download the sync file to your local machine (30 min)
+20. grenedalf:
+    - 20a. Diversity (30 min)
+    - 20b. F~ST~ (30 min)
+21. R scripts:
+**Order of operations**
+    21.1.  Run the **CMH test** (21a) first, because it is the input for the SNP hunting script. (local)
+    21.2.  Run the **SNP hunt** (21b), then put its output back onto the remote computer for snpEff. (local)
+    21.3.  Run **snpEff** (21c), then use `awk` to trim the output to: chromosome, position, type of SNP, severity, and gene name. (cluster 10 min)
+    21.4.  Run the **candidate analysis** (21d), which plots frequency. (local)
+
+22. grenedalf frequency sync (30 min)
+23. Filter significant F~ST~ BED to VCF (2 hrs)
+
 
 > **Don't forget to put a header on the VCF** (error solution below)
 
-### Improvised Steps 17-18: filtering a PoolSNP VCF against a "trouble regions" BED
+#### Improvised Steps 17-18: filtering a PoolSNP VCF against a "trouble regions" BED
 
 How `nov9_filtered.vcf` was produced from `nov9_all_samples.vcf`: removing variants that fall inside problem regions, after debugging an empty (header-only) output.
 
@@ -136,15 +134,7 @@ The script checks that the number of sample names matches the number of sample c
 | `nov9_filtered.vcf`               |          2,579,344 |
 | **Removed**                       | **154 (\~0.006%)** |
 
-### Steps 20-23: grenedalf and R scripts
 
-**Order of operations**
-
-1.  Run the **CMH test** (21a) first, because it is the input for the SNP hunting script.
-2.  Run the **SNP hunt** (21b), then put its output back onto the remote computer for snpEff.
-3.  Run **snpEff** (21c), then use `awk` to trim the output to: chromosome, position, type of SNP, severity, and gene name.
-4.  Convert **VCF to sync** (19), then **sync to frequency** (22, grenedalf frequency, 30 min).
-5.  Run the **candidate analysis** (21d), which plots frequency.
 
 > **Note:** `dmel.etc.core.fasta` is the same `dmel.etc.fasta` file without the "core" bit in the name. It is just the reference genome, renamed.
 
