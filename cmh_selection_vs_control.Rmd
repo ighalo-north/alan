@@ -1,0 +1,151 @@
+---
+title: "cmh"
+output: html_document
+date: "2026-11-12"
+editor_options: 
+  chunk_output_type: console
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+options(digits = 3)
+```
+
+```{r}
+library(data.table)
+library(poolSeq)
+library(ACER)
+```
+
+Design: four ancestral pools (a1-a4, gen 0), four control replicates (c1-c4, gen 25) and four selection replicates (s1-s4, gen 25). The CMH test assumes each ancestral sample is the direct ancestor of one treatment replicate, so replicate i of each treatment is paired with ancestor a_i. Control vs ancestor and selection vs ancestor are tested separately, then sites significant in selection but not in control are kept.
+
+poolSeq identifies each sample by a unique (repl, gen) pair. Every column gets its own repl ID (1-12) so the pairs are unique, and the real generation is still stored in `gen`.
+
+```{r}
+sample_names <- c(paste0("a", 1:4), paste0("s", 1:4), paste0("c", 1:4))
+gen  <- c(rep(0, 4), rep(25, 8))
+reps <- 1:12
+
+sync <- read.sync("nov9_filtered.sync",
+                  gen = gen, repl = reps,
+                  polarization = "minor",
+                  keepOnlyBiallelic = TRUE)
+```
+
+Pull allele frequencies and coverage per sample with poolSeq's own accessors, instead of indexing columns of `sync@alleles` by position.
+
+```{r}
+loc <- as.data.table(sync@alleles)[, 1:2]
+setnames(loc, c("chr", "pos"))
+
+af.all  <- sapply(seq_along(sample_names),
+                  function(i) as.numeric(af(sync, repl = reps[i], gen = gen[i])))
+cov.all <- sapply(seq_along(sample_names),
+                  function(i) as.numeric(poolSeq::coverage(sync, repl = reps[i], gen = gen[i])))
+colnames(af.all) <- colnames(cov.all) <- sample_names
+```
+
+Build one table per comparison, with columns ordered ancestors 1-4 then treatment 1-4. Sites with missing data in any of the 8 columns are dropped.
+
+```{r}
+build_set <- function(trt) {
+  cols <- c(paste0("a", 1:4), paste0(trt, 1:4))
+  freq <- af.all[, cols]
+  cov  <- cov.all[, cols]
+  cov[cov == 0] <- NA
+  keep <- complete.cases(freq) & complete.cases(cov)
+  cat(trt, ": ", sum(keep), "of", length(keep), "sites kept\n")
+  list(freq = freq[keep, ], cov = cov[keep, ], loc = loc[keep])
+}
+
+cont <- build_set("c")
+sel  <- build_set("s")
+```
+
+Ne per replicate (ancestor i vs treatment i). `t` is 25 generations now.
+
+```{r}
+pool_anc <- 750   # individuals per ancestral pool
+pool_trt <- 150   # individuals per treatment pool
+t_gen    <- 25
+
+estimate_ne_set <- function(set, t = t_gen) {
+  sapply(1:4, function(i) {
+    f  <- set$freq[, c(i, 4 + i)]
+    cv <- set$cov[,  c(i, 4 + i)]
+
+    checkd <- checkSNP(p0   = f[, 1, drop = FALSE],
+                       pt   = f[, 2, drop = FALSE],
+                       cov0 = cv[, 1, drop = FALSE],
+                       covt = cv[, 2, drop = FALSE])
+    idx <- which(checkd == TRUE)
+
+    estimateNe(p0 = f[idx, 1], pt = f[idx, 2],
+               cov0 = cv[idx, 1], covt = cv[idx, 2],
+               t = t, method = "P.planII",
+               poolSize = c(pool_anc, pool_trt))
+  })
+}
+
+control.ne.estimate   <- as.integer(estimate_ne_set(cont))
+selection.ne.estimate <- as.integer(estimate_ne_set(sel))
+
+control.ne.estimate
+selection.ne.estimate
+```
+
+Variables for the CMH test (same argument layout as before: gen has one entry per replicate, repl and poolSize one per column).
+
+```{r}
+#repl_id <- c(1:4, 1:4)                        # replicate of each column
+#tp      <- rep(t_gen, 4)                      # generations of evolution per replicate
+repl_id <- 1:4
+tp      <- c(0, t_gen)
+ps      <- c(rep(pool_anc, 4), rep(pool_trt, 4))  # pool size per column
+```
+
+```{r}
+c.pval <- adapted.cmh.test(freq = cont$freq,
+                           coverage = cont$cov,
+                           Ne = control.ne.estimate,
+                           gen = tp,
+                           repl = repl_id,
+                           poolSize = ps,
+                           order = 1,
+                           RetVal = 0)
+```
+
+```{r}
+sel.pval <- adapted.cmh.test(freq = sel$freq,
+                             coverage = sel$cov,
+                             Ne = selection.ne.estimate,
+                             gen = tp,
+                             repl = repl_id,
+                             poolSize = ps,
+                             order = 1,
+                             RetVal = 0)
+```
+
+```{r}
+c.padj   <- p.adjust(c.pval, "fdr")
+sel.padj <- p.adjust(sel.pval, "fdr")
+```
+
+Sites significant in selection vs ancestor but not in control vs ancestor (the control hits are treated as drift / lab adaptation).
+
+```{r}
+cont_data <- data.table(cont$loc, padj = c.padj)
+sel_data  <- data.table(sel$loc,  padj = sel.padj)
+
+sel.sites  <- sel_data[padj < 0.05]
+cont.sites <- cont_data[padj < 0.05]
+
+# use ! on a logical test: the old -which(...) pattern drops ALL rows if nothing matches
+sel.only <- sel.sites[!(paste(chr, pos) %in% paste(cont.sites$chr, cont.sites$pos))]
+
+cat("Significant in selection:", nrow(sel.sites), "\n")
+cat("Significant in control:  ", nrow(cont.sites), "\n")
+cat("Selection only:          ", nrow(sel.only), "\n")
+
+write.csv(sel.only, "CMH_sigresults_inSELECTION_notCONTROL.csv", quote = F, row.names = F)
+```

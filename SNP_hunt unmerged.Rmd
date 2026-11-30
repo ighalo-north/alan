@@ -1,0 +1,234 @@
+library(ggplot2)
+library(data.table)
+
+# Load data
+pi <- fread("nov12_2000_allsampsdiversity.csv")
+fst <- fread("nov28_2000_mergedsampsfst.csv")
+cmh <- fread("CMH_sigresults_inSELECTION_notCONTROL.csv")
+
+# ============================================================
+# FST DATA PREPARATION
+# ============================================================
+
+# Rename population identifiers
+colnames(fst) <- sub("merged_treatments.1", "ancestor", colnames(fst), fixed = TRUE)
+colnames(fst) <- sub("merged_treatments.2", "selection", colnames(fst), fixed = TRUE)
+colnames(fst) <- sub("merged_treatments.3", "control", colnames(fst), fixed = TRUE)
+
+# Extract FST comparisons
+fst.index <- grep("\\.fst$", colnames(fst))
+fst.values <- fst[, ..fst.index]
+fst <- cbind(fst[, 1:3], fst.values)
+
+# ============================================================
+# MERGE CMH RESULTS WITH FST WINDOWS
+# ============================================================
+
+fst$CMH <- NA_character_
+
+for (i in seq_len(nrow(cmh))) {
+  window <- which(
+    cmh$pos[i] >= fst$start &
+    cmh$pos[i] < fst$end &
+    cmh$chr[i] == fst$chrom
+  )
+  fst$CMH[window] <- "1"
+}
+
+write.table(
+  fst,
+  "all_fst_withCMH_siglabelled.bed",
+  sep = "\t",
+  quote = FALSE,
+  row.names = FALSE,
+  col.names = FALSE
+)
+
+# ============================================================
+# FST PLOTS
+# ============================================================
+
+fst <- as.data.table(fst)
+
+chr_order <- c("2L", "2R", "3L", "3R", "X", "Y", "mitochondrion")
+
+fst[, chrom := factor(chrom, levels = chr_order)]
+setorder(fst, chrom, start)
+fst[, pos := .I]
+
+chr_counts <- as.numeric(table(factor(fst$chrom, levels = chr_order)))
+names(chr_counts) <- chr_order
+chrlabel <- cumsum(chr_counts) - chr_counts / 2
+chr_present <- chr_order[chr_counts > 0]
+
+chr_cols <- setNames(
+  rep(c("darkgrey", "black"), length.out = length(chr_present)),
+  chr_present
+)
+
+make_fst_plot <- function(column) {
+  ggplot(
+    fst,
+    aes(x = pos, y = .data[[column]], colour = chrom)
+  ) +
+    geom_point(size = 0.5, show.legend = FALSE, alpha = 0.2) +
+    geom_point(
+      data = fst[!is.na(CMH)],
+      aes(x = pos, y = .data[[column]]),
+      colour = "red",
+      size = 0.6,
+      alpha = 0.5,
+      inherit.aes = FALSE
+    ) +
+    scale_x_continuous(
+  breaks = unname(chrlabel[chr_counts > 0]),
+  labels = chr_present
+) +
+    scale_colour_manual(values = chr_cols) +
+    theme(panel.background = element_blank()) +
+    ylab(expression("Genetic Differentiation F"[ST])) +
+    xlab("Chromosome") +
+    theme(
+      text = element_text(size = 9),
+      axis.text.x = element_text(size = 7),
+      axis.text.y = element_text(size = 7)
+    )
+}
+
+anc_sel_plot <- make_fst_plot("ancestor:selection.fst")
+anc_ctrl_plot <- make_fst_plot("ancestor:control.fst")
+sel_ctrl_plot <- make_fst_plot("selection:control.fst")
+
+ggsave("anc_sel_test.png", anc_sel_plot, width = 10, height = 4, dpi = 150)
+ggsave("anc_ctrl_test.png", anc_ctrl_plot, width = 10, height = 4, dpi = 150)
+ggsave("sel_ctrl_test.png", sel_ctrl_plot, width = 10, height = 4, dpi = 150)
+
+
+# ============================================================
+# FST 95TH PERCENTILES
+# ============================================================
+
+quantile(na.omit(fst$`ancestor:selection.fst`), 0.95)
+quantile(na.omit(fst$`ancestor:control.fst`), 0.95)
+quantile(na.omit(fst$`selection:control.fst`), 0.95)
+
+# ============================================================
+# CANDIDATE FST WINDOWS
+# ============================================================
+
+# Replace with updated thresholds if necessary
+anc_sel_threshold <- 0.0543
+anc_ctrl_threshold <- 0.0532
+
+candidates.fst <- fst[
+  !is.na(`ancestor:selection.fst`) &
+  !is.na(`ancestor:control.fst`) &
+  `ancestor:selection.fst` > anc_sel_threshold &
+  `ancestor:control.fst` < anc_ctrl_threshold
+]
+
+candidates.fst <- na.omit(candidates.fst)
+
+write.table(
+  candidates.fst[, 1:3],
+  "sig_fst.bed",
+  sep = "\t",
+  quote = FALSE,
+  row.names = FALSE,
+  col.names = FALSE
+)
+
+# ============================================================
+# NUCLEOTIDE DIVERSITY DATA PREPARATION
+# ============================================================
+
+pi.index <- grep("theta_pi$", colnames(pi))
+pi.values <- pi[, ..pi.index]
+
+if (length(pi.index) != 12) {
+  stop("Expected 12 nucleotide diversity columns. Found ", length(pi.index))
+}
+
+pi <- cbind(pi[, 1:3], pi.values)
+
+setnames(
+  pi,
+  c(
+    "chrom", "start", "end",
+    "a1", "a2", "a3", "a4",
+    "s1", "s2", "s3", "s4",
+    "c1", "c2", "c3", "c4"
+  )
+)
+
+pi <- as.data.table(pi)
+
+pi[, chrom := factor(chrom, levels = chr_order)]
+setorder(pi, chrom, start)
+pi[, pos := .I]
+
+# ============================================================
+# DIVERSITY DATA RESHAPING
+# ============================================================
+
+pi_melted <- melt(
+  pi,
+  id.vars = c("chrom", "start", "end", "pos"),
+  variable.name = "sample",
+  value.name = "value"
+)
+
+pi_melted[, treatment := fifelse(
+  grepl("^a", sample), "Ancestral",
+  fifelse(grepl("^s", sample), "Selection", "Control")
+)]
+
+pi_melted[, replicate := sub("^[asc]", "", sample)]
+
+pi_melted[, treatment := factor(
+  treatment,
+  levels = c("Ancestral", "Selection", "Control")
+)]
+
+pi_melted[, replicate := factor(
+  replicate,
+  levels = c("1", "2", "3", "4")
+)]
+
+# ============================================================
+# DIVERSITY PLOT
+# ============================================================
+
+chr_counts_pi <- as.numeric(table(factor(pi$chrom, levels = chr_order)))
+names(chr_counts_pi) <- chr_order
+chrlabel_pi <- cumsum(chr_counts_pi) - chr_counts_pi / 2
+
+pi_plot <- pi_melted[is.finite(value) & chrom %in% c("2L", "2R", "3L", "3R", "X")]
+
+pi_plot_gg <- ggplot(
+  pi_plot,
+  aes(y = value, x = pos, colour = treatment, linetype = chrom)
+) +
+  facet_wrap(~replicate, ncol = 1, strip.position = "right") +
+  geom_smooth(
+    linewidth = 0.35,
+    method = "gam",
+    formula = y ~ s(x, bs = "cs")
+  ) +
+  theme_classic() +
+  theme(
+    strip.background = element_rect(fill = "lightgrey", colour = "black"),
+    legend.position = "top"
+  ) +
+  labs(y = expression(pi), x = "Chromosome") +
+  scale_linetype(guide = "none") +
+  scale_x_continuous(
+    breaks = unname(chrlabel_pi[chr_counts_pi > 0]),
+    labels = chr_order[chr_counts_pi > 0],
+    position = "bottom"
+  ) +
+  guides(
+    colour = guide_legend(override.aes = list(linewidth = 2), title = NULL)
+  )
+
+ggsave("diversity_plot.png", pi_plot_gg, width = 10, height = 8, dpi = 300)
