@@ -53,16 +53,17 @@ cat 2L.vcf 2R.vcf 3L.vcf 3R.vcf X.vcf Y.vcf mitochondrion.vcf > nov7_all_samples
 19. VCF to sync, then download the sync file to your local machine (30 min)
 20. grenedalf:
     - 20a. Diversity (30 min)
-    - 20b. F~ST~ (30 min)
+    - 20b. FST (30 min)
 21. R scripts:
 **Order of operations**
-    21.1.  Run the **CMH test** (21a) first, because it is the input for the SNP hunting script. (local)
-    21.2.  Run the **SNP hunt** (21b), then put its output back onto the remote computer for snpEff. (local)
-    21.3.  Run **snpEff** (21c), then use `awk` to trim the output to: chromosome, position, type of SNP, severity, and gene name. (cluster 10 min)
-    21.4.  Run the **candidate analysis** (21d), which plots frequency. (local)
+    21.1.  Run **CMH test** first, because it is the input for the SNP hunting script. (local)
+    21.2.  Run **SNP hunt** (local), then put its output back onto the remote computer for snpEff.
+    21.3. bedtools_intersect_sig.sh (cluster)
+    21.4.  Run **snpEff**, then use `awk` to trim the output to: chromosome, position, type of SNP, severity, and gene name. (cluster 10 min)
+    21.5.  Run the **candidate analysis** (21d), which plots frequency. (local)
 
-22. grenedalf frequency sync (30 min)
-23. Filter significant F~ST~ BED to VCF (2 hrs)
+23. grenedalf frequency sync (30 min)
+24. Filter significant FST BED to VCF (2 hrs)
 
 
 > **Don't forget to put a header on the VCF** (error solution below)
