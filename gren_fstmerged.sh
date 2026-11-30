@@ -14,7 +14,7 @@ module load grenedalf/0.6.3
 
 grenedalf fst \
 --window-type interval \
---window-interval-width 500 \
+--window-interval-width 2000 \
 --method unbiased-nei \
 --window-average-policy window-length \
 --pool-sizes /home/ighalok/scratch/alan/poolsizes_merged.csv \
@@ -22,4 +22,4 @@ grenedalf fst \
 --allow-file-overwriting \
 --sync-path /home/ighalok/scratch/alan/merged_treatments.sync \
 --out-dir /home/ighalok/scratch/alan/ \
---file-prefix nov28_mergedsamps
+--file-prefix nov28_2000_mergedsamps

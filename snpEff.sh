@@ -12,6 +12,6 @@
 module load StdEnv/2023
 module load java/25.36
 
-java -Xmx8g -jar /home/ighalok/scratch/FCscripts_DNA/dropboxera/snpEff/snpEff.jar \
+java -Xmx8g -jar /home/ighalok/scratch/alan/ref/snpEff/snpEff.jar \
 -ud -download Drosophila_melanogaster /home/ighalok/scratch/alan/sig_SNPs.vcf \
 > /home/ighalok/scratch/alansig_SNPs_annotated.txt

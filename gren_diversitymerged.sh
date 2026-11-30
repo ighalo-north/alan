@@ -14,12 +14,12 @@ module load grenedalf/0.6.3
 grenedalf diversity \
 --filter-sample-min-count 5 \
 --window-type interval \
---window-interval-width 500 \
+--window-interval-width 2000 \
 --window-average-policy window-length \
 --pool-sizes poolsizes_merged.csv \
 --threads 16 \
 --allow-file-overwriting \
 --sync-path /home/ighalok/scratch/alan/merged_treatments.sync \
 --out-dir /home/ighalok/scratch/alan/ \
---file-prefix nov28_mergedsamps \
+--file-prefix nov28_2000_mergedsamps \
 --no-tajima-d
