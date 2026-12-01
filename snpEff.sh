@@ -14,4 +14,4 @@ module load java/25.36
 
 java -Xmx8g -jar /home/ighalok/scratch/alan/ref/snpEff/snpEff.jar \
 -ud -download Drosophila_melanogaster /home/ighalok/scratch/alan/sig_SNPs.vcf \
-> /home/ighalok/scratch/alansig_SNPs_annotated.txt
+> /home/ighalok/scratch/alan/sig_SNPs_annotated.txt
