@@ -1,35 +1,15 @@
 #!/bin/bash
-
-awk -F '\t' 'BEGIN {OFS="\t"}
-
-# Preserve all VCF headers
-/^#/ {
-    print
-    next
-}
-
+awk -F'\t' 'BEGIN{OFS="\t"; print "CHROM","POS","TYPE","IMPACT","GENE"}
+/^#/ {next}
 {
-    n = split($8, info, ";")
-
-    newinfo = ""
-
-    for (i = 1; i <= n; i++) {
-        if (info[i] ~ /^ANN=/) {
-            sub(/^ANN=/, "", info[i])
-
-            num = split(info[i], annotations, ",")
-
-            for (j = 1; j <= num; j++) {
-                split(annotations[j], ann, "|")
-
-                if (newinfo != "") newinfo = newinfo ","
-
-                newinfo = newinfo ann[2] "|" ann[3] "|" ann[4]
-            }
-        }
-    }
-
-    $8 = "ANN=" newinfo
-    print
-}' sig_SNPs.vcf \
-> sig_SNPs_trimmed.vcf
+  n = split($8, info, ";")
+  ann = ""
+  for (i = 1; i <= n; i++)
+    if (info[i] ~ /^ANN=/) { ann = substr(info[i], 5); break }
+  if (ann == "") next
+  m = split(ann, a, ",")
+  for (j = 1; j <= m; j++) {
+    split(a[j], f, "|")
+    print $1, $2, f[2], f[3], f[4]
+  }
+}' sig_SNPs_annotated.txt > sig_SNPs_trimmed.tsv
