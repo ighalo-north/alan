@@ -56,9 +56,8 @@ cat 2L.vcf 2R.vcf 3L.vcf 3R.vcf X.vcf Y.vcf mitochondrion.vcf > nov7_all_samples
     - 20b. FST (30 min)
 21. R scripts:
 **Order of operations**
-    21.1.  Run **CMH test** first, because it is the input for the SNP hunting script. (local)
-    21.2.  Run **SNP hunt** (local), then put its output back onto the remote computer for snpEff.
-    21.3. bedtools_intersect_sig.sh (cluster)
+    21.1.  Run **CMH test** first (local)
+    21.2.  custom script to replace SNP Hunt and bedtools intersect (local)
     21.4.  Run **snpEff**, then use `awk` to trim the output to: chromosome, position, type of SNP, severity, and gene name. (cluster 10 min)
 22. vcf to sync 
 23. sync to frequency: grenedalf frequency sync (30 min)
