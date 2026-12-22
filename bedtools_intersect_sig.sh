@@ -13,5 +13,5 @@ module load bedtools/2.30.0
 
 
 bedtools intersect -header -wa -a /home/ighalok/scratch/alan/nov9_filtered.vcf \
--b /home/ighalok/scratch/alan/sig_fst.bed \
-> /home/ighalok/scratch/alan/sig_SNPs.vcf
+-b /home/ighalok/scratch/alan/CMH_and_FSTmerged_overlap_windows.bed \
+> /home/ighalok/scratch/alan/dec22sig_SNPs.vcf

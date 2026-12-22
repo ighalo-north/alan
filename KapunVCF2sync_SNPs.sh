@@ -10,7 +10,8 @@
 
 module load StdEnv/2020
 module load python/2.7.18
+module load python/3
 
-python /home/ighalok/scratch/VCF2sync.py \
+python3 /home/ighalok/scratch/VCF2sync.py \
 --vcf /home/ighalok/scratch/alan/sig_SNPs_noheader.vcf \
 > /home/ighalok/scratch/alan/sig_SNPs.sync
